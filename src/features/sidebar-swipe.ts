@@ -7,17 +7,21 @@ import {
   WorkspaceSidedock,
 } from 'obsidian';
 import { Offset } from '../utils/gesture-handler';
+import MobilePlugin from '../main';
 
 /**
  * The goal is to make it quick to switch between tabs in the side splits by swiping farther than the edge.
  */
 export class SwipePastSideSplit extends Component {
-  constructor(public app: App) {
+  constructor(
+    public app: App,
+    public plugin: MobilePlugin,
+  ) {
     super();
   }
 
   onload(): void {
-    this.addChild(new SidePullout(this.app));
+    this.addChild(new SidePullout(this.app, this.plugin));
   }
 }
 
@@ -34,7 +38,10 @@ class SidePullout extends Component {
   gestureSession: Component | null = null;
   closeTimeoutId: number | null = null;
 
-  constructor(public app: App) {
+  constructor(
+    public app: App,
+    public plugin: MobilePlugin,
+  ) {
     super();
   }
 
@@ -209,24 +216,6 @@ class SidePullout extends Component {
     );
     c.addClass('side-pullout-open');
 
-    c.createEl('h2', {
-      text: `${this.activeSide} sidebar`,
-      cls: 'side-pullout-header',
-    });
-
-    const actions = c.createDiv({ cls: 'side-pullout-actions' });
-    if (this.activeSide === 'left') {
-      const settingsButton = actions.createEl('button', {
-        cls: 'side-pullout-action',
-        attr: { type: 'button', 'aria-label': 'Open settings' },
-      });
-      setIcon(settingsButton, 'settings');
-      settingsButton.onclick = () => {
-        this.app.commands.executeCommandById('app:open-settings');
-        this.close();
-      };
-    }
-
     const rail = c.createDiv({ cls: 'side-pullout-rail-list' });
     this.itemEls = [];
 
@@ -238,6 +227,10 @@ class SidePullout extends Component {
       this.itemEls[index] = item;
 
       setIcon(item, leaf.getIcon());
+      item.createSpan({
+        cls: 'side-pullout-item-text',
+        text: leaf.getDisplayText(),
+      });
       item.onclick = () => {
         void this.app.workspace.revealLeaf(leaf);
         this.close();
@@ -264,6 +257,8 @@ class SidePullout extends Component {
     );
 
     if (clampedIndex === this.currentIndex) return;
+
+    this.plugin.hapticFeedback();
 
     this.currentIndex = clampedIndex;
     this.selectedIndex = clampedIndex;

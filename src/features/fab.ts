@@ -1,7 +1,7 @@
-import { App, ButtonComponent, Command, Modal, Setting, View } from 'obsidian';
-import { GestureHandler, Offset } from '../utils/gesture-handler';
+import { App, ButtonComponent, Command } from 'obsidian';
 import MobilePlugin from '../main';
 import { CommandSuggestModal } from '../settings';
+import { GestureHandler } from '../utils/gesture-handler';
 
 /**
  * Manages FAB (Floating Action Button) placement and lifecycle across editor leaves.
@@ -12,62 +12,25 @@ import { CommandSuggestModal } from '../settings';
  * when the plugin is disabled or unloaded.
  */
 export class FABManager {
-  private fabElements: Map<View, MobileFAB> = new Map();
-  private currentMode: 'default' | 'recording' = 'default';
-
-  setMode(mode: 'default' | 'recording'): void {
-    this.currentMode = mode;
-    this.fabElements.forEach(fab => fab.setMode(mode));
-  }
-
-  getMode(): 'default' | 'recording' {
-    return this.currentMode;
-  }
+  private fab: MobileFAB | null = null;
 
   constructor(
     private app: App,
     private plugin: MobilePlugin,
   ) {
-    // Update FAB when workspace layout changes
-    this.plugin.registerEvent(
-      this.app.workspace.on('active-leaf-change', this.ensureAllFABs),
-    );
-    this.plugin.registerEvent(
-      this.app.workspace.on('layout-change', this.ensureAllFABs),
-    );
-
-    // Initial FAB setup
-    this.app.workspace.onLayoutReady(this.ensureAllFABs);
+    this.refresh();
   }
 
-  private ensureAllFABs = (): void => {
+  refresh(): void {
+    this.destroy();
     if (!this.plugin.settings.showFAB) return;
 
-    /* Don't create duplicate FABs*/
-    this.app.workspace.iterateRootLeaves(
-      leaf =>
-        !this.fabElements.has(leaf.view) &&
-        this.fabElements.set(
-          leaf.view,
-          new MobileFAB(this.app, this.plugin, leaf.view.containerEl),
-        ),
-    );
-  };
-
-  /**
-   * Refreshes FABs based on settings
-   */
-  refresh(): void {
-    if (!this.plugin.settings.showFAB) this.destroy();
-    else this.ensureAllFABs();
+    this.fab = new MobileFAB(this.app, this.plugin, window.self.document.body);
   }
 
-  /**
-   * Cleans up all FABs
-   */
   destroy(): void {
-    this.fabElements.forEach(fab => fab.teardown());
-    this.fabElements.clear();
+    this.fab?.teardown();
+    this.fab = null;
   }
 }
 
@@ -86,7 +49,6 @@ export class FABManager {
  */
 class MobileFAB extends ButtonComponent {
   private gestureHandler!: GestureHandler;
-  private mode: 'default' | 'recording' = 'default';
 
   constructor(
     private app: App,
@@ -95,162 +57,60 @@ class MobileFAB extends ButtonComponent {
   ) {
     super(containerEl);
 
-    this.setTooltip('Create new note (long press for command palette)')
-      .setIcon('plus')
+    const pressCommandId = plugin.settings.MobileCMDEvents['fab-press'];
+    const pressCommand = pressCommandId
+      ? app.commands.commands[pressCommandId]
+      : undefined;
+
+    this.setTooltip(
+      pressCommand?.name ?? 'Create new note (long press for command palette)',
+    )
+      .setIcon(pressCommand?.icon ?? 'plus')
       .setClass('mobile-fab')
       .onClick(() => {
-        if (this.mode === 'recording') return;
         this.plugin.hapticFeedback(10);
         plugin.triggerCMDEvent('fab-press');
       })
       .then(btn =>
         btn.buttonEl.addEventListener('contextmenu', e => {
-          if (this.mode === 'recording') {
-            e.preventDefault();
-            return;
-          }
           e.preventDefault();
           this.plugin.hapticFeedback(20);
           plugin.triggerCMDEvent('fab-longpress');
         }),
       )
       .then(btn => {
-        // Add recording mode listeners
-        const startRecording = (e: Event) => {
-          if (this.mode !== 'recording') return;
-          e.preventDefault();
-          e.stopPropagation();
-          this.plugin.hapticFeedback(10);
-          plugin.triggerCMDEvent('fab-record-start');
-          btn.buttonEl.addClass('is-recording');
-        };
-
-        const stopRecording = (e: Event) => {
-          if (
-            this.mode !== 'recording' ||
-            !btn.buttonEl.hasClass('is-recording')
-          )
-            return;
-          e.preventDefault();
-          e.stopPropagation();
-          this.plugin.hapticFeedback(10);
-          plugin.triggerCMDEvent('fab-record-stop');
-          btn.buttonEl.removeClass('is-recording');
-        };
-
-        btn.buttonEl.addEventListener('touchstart', startRecording, {
-          passive: false,
-        });
-        btn.buttonEl.addEventListener('touchend', stopRecording, {
-          passive: false,
-        });
-        btn.buttonEl.addEventListener('mousedown', startRecording);
-        btn.buttonEl.addEventListener('mouseup', stopRecording);
-        btn.buttonEl.addEventListener('mouseleave', stopRecording);
-
         this.gestureHandler = new GestureHandler(
           this.app,
           btn.buttonEl,
           plugin.settings.gestureCommands,
           line => {
-            if (this.mode === 'recording') return;
-            new NewGesture(this.app, this.plugin, line).then(g =>
-              this.plugin.settings.showCommandConfirmation
-                ? g.open()
-                : g.openCommandSelection(),
-            );
+            new CommandSuggestModal(
+              this.app,
+              'New gesture...',
+              (command: Command) => {
+                // Assign selected command to the new gesture
+                this.plugin.settings.gestureCommands.push({
+                  name: command.name || 'unnamed',
+                  commandId: command.id,
+                  gesturePath: JSON.stringify(
+                    line.map(p => [
+                      Number(p.x.toFixed(2)),
+                      Number(p.y.toFixed(2)),
+                    ]),
+                  ),
+                });
+                void this.plugin.saveSettings();
+              },
+            ).open();
           },
           false,
           this.plugin,
         );
       });
-    this.setMode(this.plugin.fabManager?.getMode() || 'default');
-  }
-
-  setMode(mode: 'default' | 'recording') {
-    this.mode = mode;
-    if (mode === 'recording') {
-      this.setIcon('microphone');
-      this.buttonEl.addClass('recording-mode');
-    } else {
-      this.setIcon('plus');
-      this.buttonEl.removeClass('recording-mode');
-    }
   }
 
   teardown() {
     this.gestureHandler?.destroy();
     this.buttonEl.remove();
-  }
-}
-
-/**
- * Modal dialog for assigning commands to newly drawn gestures.
- *
- * Appears when a user draws an unrecognized gesture from the FAB,
- * allowing them to:
- * - Assign a command to the gesture
- * - Skip the confirmation dialog in future
- * - Cancel and discard the gesture
- *
- * @extends Modal
- */
-class NewGesture extends Modal {
-  constructor(
-    app: App,
-    private plugin: MobilePlugin,
-    private line: Offset[],
-  ) {
-    super(app);
-  }
-
-  onOpen(): void {
-    new Setting(this.contentEl)
-      .setName('Assign action to new gesture')
-      .setDesc('Select a command to assign to the new gesture.')
-      .addButton(btn =>
-        btn.setButtonText('Select command').onClick(() => {
-          this.openCommandSelection();
-          this.close();
-        }),
-      )
-      .addButton(btn => btn.setButtonText('Cancel').onClick(() => this.close()))
-      .addButton(btn =>
-        btn
-          .setButtonText('Skip to command selection')
-          .setCta()
-          .onClick(() => {
-            this.plugin.settings.showCommandConfirmation = false;
-            void this.plugin.saveSettings();
-            this.openCommandSelection();
-            this.close();
-          }),
-      );
-  }
-
-  openCommandSelection(): void {
-    new CommandSuggestModal(this.app, (command: Command) => {
-      // Assign selected command to the new gesture
-      this.plugin.settings.gestureCommands.push({
-        name: command.name || 'unnamed',
-        commandId: command.id,
-        gesturePath: JSON.stringify(
-          this.line.map(p => [Number(p.x.toFixed(2)), Number(p.y.toFixed(2))]),
-        ),
-      });
-
-      void this.plugin.saveSettings();
-      this.close();
-    }).open();
-  }
-
-  then(cb: (modal: this) => void): this {
-    cb(this);
-    return this;
-  }
-
-  onClose(): void {
-    const { contentEl } = this;
-    contentEl.empty();
   }
 }

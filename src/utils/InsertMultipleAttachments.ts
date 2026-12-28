@@ -13,7 +13,7 @@ export class FilesSel {
       type: 'file',
     });
     if (accept) this.fileEl.setAttribute('accept', accept);
-    this.fileEl.setCssProps({ position: 'fixed', opacity: '0' });
+    // this.fileEl.setCssProps({ position: 'fixed', opacity: '0' });
     this.fileEl.addEventListener('change', this.handleChange);
     this.fileEl.addEventListener('cancel', () => this.fileEl.remove());
     this.fileEl.focus();

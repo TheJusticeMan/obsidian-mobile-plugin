@@ -1,235 +1,157 @@
 # Mobile UX
 
-A mobile-optimized UX enhancement plugin for [Obsidian](https://obsidian.md) that provides a floating action button (FAB) and context-aware toolbars.
+Mobile-focused interaction features for [Obsidian](https://obsidian.md).
 
-[Ask me for mobile friendly features](https://github.com/TheJusticeMan/obsidian-mobile-plugin/issues/new)
+Mobile UX provides a configurable floating action button, drawn gestures, configurable swipe actions, and a sidebar pullout for switching sidebar tabs.
 
-## Gestures
-
-**Gestures are the heart of this plugin.** You can create completely custom gestures to trigger any command in Obsidian.
-
-1.  **Draw a gesture**: Drag the Floating Action Button (FAB) to draw a shape.
-2.  **Assign a command**: When you release the FAB, if the gesture is not recognized, you will be prompted to assign a command to it.
-3.  **Execute**: Next time you draw the same shape, the assigned command will be executed.
-
-Gestures are matched based on the shape, so you can draw them at any size or speed.
-
-Reliability note:
-
-- New gesture commands are only saved after you complete a drawing.
-- If a gesture matches an existing one, the plugin shows a notice and does not overwrite the existing mapping.
+Obsidian 1.16.2 or later is required. Starting with Obsidian 1.16, native mobile navigation and editing toolbars replace several features that were previously maintained by this plugin.
 
 ## Features
 
-### Customizable Floating Action Button (FAB)
+### Floating action button
 
-- **Tap**: Executes a primary command (default: Create new note).
-- **Long-press**: Executes a secondary command (default: Open command palette).
-- **Gestures**: Drag the button to draw shapes and trigger any command.
-- **Smart positioning**: Anchors to the active editor leaf, ensuring it doesn't overlap navigation elements.
+The FAB uses the icon and tooltip of the command configured for a single press.
 
-| ![alt text](gestures.png) | ![alt text](keyboard.png) | ![alt text](ToolbarEditing.png) | ![alt text](Settings.png) |
-| :------------------------ | :------------------------ | :------------------------------ | :------------------------ |
+- **Press**: Run the FAB press command.
+- **Long press**: Run the FAB long-press command.
+- **Gesture**: Drag the FAB and release to recognize a saved gesture.
+- **Draw a new gesture**: Draw an unrecognized gesture, then choose a command in the command picker.
 
-### Context-Aware Toolbars
+The FAB can be shown or hidden from plugin settings.
 
-Dynamic toolbars that adapt based on your cursor position and selection:
+### Gestures
 
-| Context        | Description                            |
-| :------------- | :------------------------------------- |
-| **Selection**  | Text is selected                       |
-| **List**       | Cursor in bullet/ordered list          |
-| **Task**       | Cursor in task list item               |
-| **Heading**    | Cursor in heading                      |
-| **Code Block** | Cursor in code block                   |
-| **Table**      | Cursor in table                        |
-| **Blockquote** | Cursor in blockquote                   |
-| **Link**       | Cursor on a link                       |
-| **Default**    | Fallback when no other context matches |
+Draw any 2D shape from the FAB to run an Obsidian command.
 
-#### Toolbar Features
+- Gesture patterns are stored in plugin settings.
+- A plus marker shows the starting point of each gesture.
+- Existing gestures can be reassigned in settings. Selecting **None** deletes the gesture.
+- Gesture drawings are created through the FAB rather than a separate settings editor.
+- The minimum recognition length is configurable.
 
-- **Two-section settings**: Define toolbars in a library, then bind them to contexts.
-- **Auto-concatenation**: Multiple toolbars bound to the same context are automatically merged.
-- **Icon support**: Use Lucide icons with custom override capability.
-- **Horizontal scrolling**: Scrolls when too many buttons to fit.
-- **Editor focus preservation**: Keyboard stays open when using toolbar buttons.
-- **Contextual command availability**: Toolbar buttons automatically hide when commands are unavailable based on current context.
-- **Smart layout**: Toolbar automatically expands to full width when FAB is hidden, otherwise maintains 86px right padding to prevent overlap.
-- **Swipe-to-expand**: Smooth gesture to expand toolbar and show multiple rows of commands (swipe up 30px).
+Gesture recognition only runs when the drawn path exceeds the configured minimum gesture length.
 
-### Tablet Mode
+### Swipe actions
 
-- **Force Tablet UI**: Toggle to force the tablet interface on mobile phones.
-- **Keep in tablet mode**: Command to toggle this mode.
+Run commands with touch gestures in the mobile workspace:
 
-### Sidebar Navigation
+- Swipe down with two fingers.
+- Swipe up with two fingers.
+- Swipe up from the bottom of a note.
 
-- **Swipe Past Side Split**: Switch between sidebar tabs (e.g., File Explorer, Search, Backlinks) by swiping from the edge of the screen when the sidebar is open.
-- **Visual Feedback**: Shows an overlay with icons and titles for available sidebar tabs.
+Each action can be assigned to an Obsidian command in plugin settings. A progress indicator appears as supported swipe gestures are drawn.
 
-## Installation
+### Sidebar pullout
 
-### Brat
+Swipe past the left or right sidebar edge to open a compact sidebar-tab pullout.
 
-1.  Install **BRAT** from the Community Plugins in Obsidian.
-2.  Open the command palette and run `BRAT: Add a beta plugin for testing`.
-3.  Enter the URL of this repository: `https://github.com/TheJusticeMan/obsidian-mobile-plugin`.
-4.  Click **Add Plugin**.
-5.  Enable the plugin in **Settings → Community Plugins**.
+- Drag vertically to select a sidebar tab.
+- Tap a tab to open it.
+- Release to commit the selection.
+- Haptic feedback indicates changes between available tabs.
 
-## Configuration
+### Haptic feedback
 
-### Settings
+FAB interactions and sidebar selection changes can provide vibration feedback on supported mobile devices. Haptic feedback can be enabled or disabled in settings.
 
-| Setting                    | Description                                                         |
-| :------------------------- | :------------------------------------------------------------------ |
-| **Show toolbars**          | Show context-aware toolbars at the bottom of the screen             |
-| **Show built-in toolbar**  | Show Obsidian's built-in mobile toolbar at the bottom of the screen |
-| **Show FAB**               | Show the FAB button at the bottom right of the screen               |
-| **Command confirmation**   | Show confirmation before selecting a new command for a gesture      |
-| **Use Icons**              | Toggle between icon and text display in toolbars                    |
-| **FAB long press**         | Select command to execute when the FAB is long-pressed              |
-| **FAB press**              | Select command to execute when the FAB is pressed                   |
-| **FAB record start**       | Select command to execute when FAB is held in recording mode        |
-| **FAB record stop**        | Select command to execute when FAB is released in recording mode    |
-| **Enable haptic feedback** | Vibrate on FAB and toolbar button interactions                      |
-| **Gesture Commands**       | Manage your created gestures (rename, reassign, delete)             |
-| **Reset to default**       | Restore all settings to their original defaults                     |
+## Settings
 
-### Toolbar Library
+Open **Settings -> Mobile UX**.
 
-Create reusable toolbars with custom command sets:
+| Setting                     | Description                                              |
+| --------------------------- | -------------------------------------------------------- |
+| Show floating action button | Show or hide the FAB                                     |
+| Enable haptic feedback      | Enable vibration feedback                                |
+| FAB press                   | Command run by a single FAB press                        |
+| FAB long press              | Command run by a long press or context menu              |
+| Two-finger pull down        | Command run by pulling down with two fingers             |
+| Two-finger pull up          | Command run by pulling up with two fingers               |
+| Pull up                     | Command run by swiping up from the bottom                |
+| Gesture commands            | View gesture drawings and reassign or delete commands    |
+| Minimum gesture length      | Minimum distance required before a gesture is recognized |
 
-1.  Click **Add Toolbar**.
-2.  Give it a name (e.g., "Formatting").
-3.  Add commands by their ID (e.g., `editor:toggle-bold`).
-4.  Optionally set custom icons for each command.
+FAB press and swipe commands can be reassigned with the pencil action. Choose **None** in the command picker to clear a FAB or swipe command.
 
-### Context Bindings
+## FAB positioning
 
-Bind toolbars to editing contexts:
+Additional FAB placement options are available through the Style Settings plugin:
 
-1.  Click **Add Binding**.
-2.  Select a context type (Selection, List, Table, etc.).
-3.  Select a toolbar from your library.
-4.  Multiple bindings to the same context are auto-concatenated.
+- Bottom, middle, or top vertical placement
+- Left, middle, or right horizontal placement
+- Distance from the nearest edge
+- Hide the gesture dragline
+
+The FAB has no custom shadow or interaction pseudo-state styling. Native themes and Obsidian controls determine the final visual treatment.
 
 ## Commands
 
-### General Commands
+Mobile UX adds the **Insert multiple attachments** editor command.
 
-| Command                       | Description                                        |
-| :---------------------------- | :------------------------------------------------- |
-| `Toggle wake lock`            | Keeps the screen awake while editing               |
-| `Toggle Keep in tablet mode`  | Force tablet UI on phones                          |
-| `Plus press`                  | Executes the command configured for FAB press      |
-| `Plus long press`             | Executes the command configured for FAB long press |
-| `Open mobile plugin settings` | Opens the settings modal for this plugin           |
-| `Open settings editor view`   | Opens the settings as a dedicated editor view      |
+It opens a file picker, uploads the selected files to the active note's attachment location, and inserts Markdown links at the cursor.
 
-### Editor Navigation Commands
+## Installation
 
-Precise cursor movement commands for mobile editing:
+### Community plugin
 
-| Command | Icon        | Description                                        |
-| :------ | :---------- | :------------------------------------------------- |
-| `Up`    | arrow-up    | Move cursor up one line                            |
-| `Down`  | arrow-down  | Move cursor down one line                          |
-| `Left`  | arrow-left  | Move cursor left one character with line wrapping  |
-| `Right` | arrow-right | Move cursor right one character with line wrapping |
+1. Open **Settings -> Community plugins**.
+2. Browse community plugins.
+3. Search for **Mobile UX**.
+4. Install and enable the plugin.
 
-### Selection Commands
+### Manual development build
 
-#### Selection Expand
-
-Expand your selection to word boundaries:
-
-| Command       | Icon          | Description                                         |
-| :------------ | :------------ | :-------------------------------------------------- |
-| `Expand down` | chevrons-down | Extend selection to next word boundary or line end  |
-| `Expand up`   | chevrons-up   | Extend selection backward to previous word boundary |
-
-#### Selection Contract
-
-Shrink your selection:
-
-| Command       | Icon         | Description                  |
-| :------------ | :----------- | :--------------------------- |
-| `Shrink down` | chevron-down | Deselect text from the end   |
-| `Shrink up`   | chevron-up   | Deselect text from the start |
-
-#### Smart Selection
-
-Intelligent text selection commands:
-
-| Command           | Icon        | Description                                              |
-| :---------------- | :---------- | :------------------------------------------------------- |
-| `Select word`     | text-cursor | Select word at cursor (finds next word if on whitespace) |
-| `Select sentence` | type        | Select sentence at cursor (bounded by `.!?`)             |
-| `Select line`     | minus       | Select entire line including newline                     |
-| `Select all`      | file-text   | Select entire document                                   |
-
-#### Progressive Selection
-
-Single command for incremental selection expansion:
-
-| Command       | Icon       | Description                                                             |
-| :------------ | :--------- | :---------------------------------------------------------------------- |
-| `Select more` | maximize-2 | Progressively expands selection: nothing → word → sentence → line → all |
+1. Clone this repository into your vault's `.obsidian/plugins/mobile/` directory.
+2. Run `npm install`.
+3. Run `npm run build`.
+4. Reload Obsidian and enable **Mobile UX**.
 
 ## Development
 
-### Prerequisites
+Requirements:
 
-- Node.js v16 or higher
+- Node.js 18 or later
 - npm
-
-### Setup
+- Obsidian 1.16.2 or later
 
 ```bash
-# Clone the repository
-git clone https://github.com/TheJusticeMan/obsidian-mobile-plugin.git
-
-# Install dependencies
 npm install
-
-# Build for development (watch mode)
 npm run dev
-
-# Build for production
 npm run build
+npm run test
+npm run lint
 ```
 
-### Project Structure
+Production builds use esbuild and require `main.js`, `manifest.json`, and `styles.css` at the plugin root.
 
-```
+## Native Obsidian replacements
+
+Obsidian 1.16.2 provides native mobile features that replace the previous context-aware toolbar, tab gestures, tablet-mode controls, navigation hiding, and recording workflows:
+
+- Customizable navigation and editor toolbars
+- Contextual editing controls
+- Native tab switching
+- Quick Capture and Voice Capture
+- Native attachment, scan, drawing, and photo workflows
+
+The 1.x implementation remains available in the Git history for anyone who wants to fork and maintain those removed features.
+
+## Project structure
+
+```text
 src/
-├── main.ts                     # Plugin entry point
-├── settings.ts                 # Settings tab and interfaces
-├── components/
-│   └── SortableList.ts         # Reusable drag-and-drop list component
-├── features/
-│   ├── cursor-commands.ts      # Cursor & selection commands
-│   ├── fab.ts                  # Floating Action Button manager (moved)
-│   ├── sidebar-swipe.ts        # Swipe Past Side Split / sidebar navigation
-│   ├── tablet-mode.ts          # Keep-in-tablet-mode helpers
-│   └── toolbar.ts              # Context-aware toolbar logic
-├── utils/
-│   ├── gesture-handler.ts      # Gesture recognition and handling
-│   └── InsertMultipleAttachments.ts # Bulk-attachment helper
-└── views/
-  └── ToolbarEditor.ts        # Toolbar editing modal
+  main.ts
+  settings.ts
+  features/
+    fab.ts
+    sidebar-swipe.ts
+    swipe-actions.ts
+  utils/
+    gesture-handler.ts
+    InsertMultipleAttachments.ts
+styles.css
+manifest.json
 ```
 
-## License
+## Contributing
 
-[MIT](LICENSE)
-
-## Author
-
-[Justice Vellacott](https://github.com/TheJusticeMan)
-
-## Support
-
-If you encounter any issues or have feature requests, please [open an issue](https://github.com/TheJusticeMan/obsidian-mobile-plugin/issues) on GitHub.
+Bug reports and feature requests are welcome in the [GitHub issue tracker](https://github.com/TheJusticeMan/obsidian-mobile-plugin/issues).

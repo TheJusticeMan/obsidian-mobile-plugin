@@ -5,6 +5,69 @@ All notable changes to the Mobile UX plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-28
+
+### Added
+
+- **Swipe actions**: Added configurable touch actions for one-finger swipes up from the bottom of a note and two-finger swipes up or down in the mobile workspace.
+- **Swipe feedback**: Added visual progress indicators for supported swipe actions.
+- **Sidebar navigation**: Added tab labels and haptic feedback when changing the active sidebar pullout selection.
+- **Settings**: Rebuilt the settings tab around FAB events, gestures, swipe actions, and general behavior.
+- **Gesture indicators**: Added a small plus marker at the start of gesture drawings.
+- **FAB icon**: The FAB now uses the icon from the command assigned to a single press.
+- **Gesture assignment**: New gestures open the command picker directly, without an intermediate confirmation modal.
+- **Compatibility**: Updated the minimum supported Obsidian version to 1.16.2.
+
+### Changed
+
+- **Rewrite**: Rebuilt the plugin around a smaller interaction layer focused on FAB gestures, swipe actions, and sidebar navigation.
+- **FAB**: Replaced per-leaf FAB instances with one persistent FAB at the document level and made the visibility setting control its lifecycle.
+- **FAB actions**: Removed the recording-mode hold/release handlers and retained the press, long-press/context-menu, and gesture flows.
+- **Swipe actions**: Replaced workspace swipe-event handling with direct touch tracking for more reliable recognition and visual feedback.
+- **Sidebar pullout**: Simplified the pullout UI, added tab labels, and tied gesture listeners and cleanup to Obsidian `Component` lifecycle.
+- **Gesture settings**: Reworked gesture editing and command assignment flows; minimum gesture length remains configurable.
+- **Gesture management**: Gesture commands remain visible in settings, with reassign and delete actions. Select `None` when reassigning to delete a gesture. New gestures are created directly from the FAB; gesture drawings are not edited from settings.
+- **Settings controls**: FAB event and swipe action rows now show their current command and use a pencil action for assignment or selecting `None` to clear it.
+- **FAB styles**: Simplified FAB positioning and removed extra FAB shadows and interactive pseudo-state styling.
+- **Dependencies**: Updated build, linting, TypeScript, and Obsidian dependencies for the rewrite and removed the unused throttle package.
+
+### Resolved issues
+
+- #62 - Replaced per-leaf FAB instances with a persistent document-level FAB so the button remains available after restart and tab changes.
+- #64 - Kept gestures visible in settings after they are created, with reassign and delete actions available.
+- #66 - Removed the legacy toolbar and FAB layout architecture that conflicted with Obsidian's native mobile interface.
+- #65 - Removed the legacy toolbar implementation responsible for the editor scroll incompatibility with Obsidian 1.16.2.
+- #63 - Added a larger plus marker at the beginning of gesture drawings in settings.
+- #42 - FAB appearance now follows the icon assigned to the FAB press command.
+- #50 - Added configurable two-finger swipe actions and a configurable one-finger swipe up action from the bottom of a note.
+- #49 - Native Obsidian tab navigation is now the replacement for plugin-managed tab switching.
+- #44 - The persistent rewrite FAB no longer uses the old overlapping per-leaf FAB layout.
+
+### Removed
+
+- **Toolbars**: Removed the context-aware toolbar system, toolbar editor, toolbar bindings, and toolbar commands.
+- **Tabs**: Removed the mobile tab switcher gestures and the native mobile-navbar tab-swipe integration.
+- **Tablet mode**: Removed the tablet-mode controls and cursor/selection command helpers.
+- **Recording and wake lock**: Removed FAB recording-mode commands and the wake-lock implementation.
+- **Legacy navigation**: Removed hide-native-navigation controls and the old settings-navigation and sortable toolbar modules.
+- **Gesture confirmation**: Removed the gesture confirmation dialog and command-confirmation setting in favor of direct command assignment.
+
+### Why these features are no longer needed
+
+Obsidian 1.16.2 introduced native mobile capabilities that replace several features previously maintained in this plugin, as described in the [Obsidian 1.16 Mobile changelog](https://obsidian.md/changelog/2026-12-22-mobile-v1.16.2/):
+
+- **Context-aware toolbars**: Obsidian now provides a configurable **Editor toolbar**, plus contextual buttons for lists, tables, code blocks, and callouts. The built-in editor commands and formatting keyboard also cover most cursor, selection, formatting, and block-editing workflows previously registered by the plugin.
+- **Tab navigation gestures**: Obsidian now switches tabs by swiping along the bottom navigation bar and provides native tab-switcher behavior. This removes the need for the plugin's custom tab swipe, reorder, and layout-polling code.
+- **Native navigation controls**: Navigation buttons can now be customized and reordered in **Settings -> Interface -> Navigation**. Obsidian also provides native full-screen and floating-navigation behavior, covering the custom hide-navigation and phone/tablet layout helpers.
+- **Capture and attachments**: Obsidian now includes Quick Capture and Voice Capture, while the editing toolbar attachment menu supports inserting photos, scans, drawings, and other attachments. These native workflows replace the plugin's recording mode and custom attachment helpers.
+- **Simplified sidebar integration**: Native mobile interface menus move sidebar view buttons into the **More options** menu next to the view switcher. This reduces the need for a custom sidebar overlay while keeping the plugin's pullout as a focused optional shortcut.
+
+The rewrite keeps the features that remain plugin-specific: custom FAB commands, drawn gesture recognition, configurable swipe actions, and haptic feedback.
+
+### Forking the previous implementation
+
+The 1.x implementation remains available in the Git history for anyone who still relies on the removed features or wants to maintain them independently. If you would like to preserve and extend the old toolbar, tab, tablet-mode, or recording workflows, you are welcome to fork this repository and continue developing that implementation.
+
 ## [1.10.6] - 2026-11-13
 
 ### Fixed

@@ -390,7 +390,10 @@ export class GestureHandler {
       })
       .join(' ');
 
-    const innerSVG = `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />`;
+    const [startX, startY] = points.split(' ')[0].split(',').map(Number);
+    const markerSize = 19;
+    const startMarker = `<path d="M ${startX - markerSize} ${startY} H ${startX + markerSize} M ${startX} ${startY - markerSize} V ${startY + markerSize}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" />`;
+    const innerSVG = `<polyline points="${points}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />${startMarker}`;
 
     addIcon(iconName, innerSVG);
 

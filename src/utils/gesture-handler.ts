@@ -208,7 +208,7 @@ export class GestureHandler {
   }
 
   drawGesture(line: Offset[]): void {
-    // start in the middle of the FAB
+    // start in the middle of the quick actions button
     const start = new Offset(
       this.element.getBoundingClientRect().left +
         this.element.getBoundingClientRect().width / 2,
@@ -268,7 +268,7 @@ export class GestureHandler {
       this.drawGesture(
         parsedBestMatch.map((p: number[]) => new Offset(p[0], p[1])),
       );
-      // Animate FAB to indicate success
+      // Animate quick actions button to indicate success
       this.element.removeClass('gesture-animating');
       window.requestAnimationFrame(() => {
         this.element.addClass('gesture-success');

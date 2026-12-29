@@ -1,6 +1,6 @@
 /*
 Mobile UX Plugin Styles
-Includes FAB styles with mobile-friendly design
+Includes quick actions button styles with mobile-friendly design
 
 And settings used in the style settings plugin.
 */
@@ -12,7 +12,7 @@ id: mobile
 settings:
     - 
         id: mobile-fab-vertical-position
-        title: Floating Action Button Position
+        title: Quick actions button position
         description: Variations on a theme
         type: class-select
         allowEmpty: false
@@ -23,7 +23,7 @@ settings:
             - mobile-fab-top
     -
         id: mobile-fab-horizontal-position
-        title: Floating Action Button Horizontal Position
+        title: Quick actions button horizontal position
         description: Variations on a theme
         type: class-select
         allowEmpty: false
@@ -34,13 +34,13 @@ settings:
             - mobile-fab-right
     - 
         id: mobile-fab-dragline-hidden
-        title: Hide FAB Dragline
-        description: Hides the FAB dragline when enabled
+        title: Hide quick actions dragline
+        description: Hides the quick actions dragline when enabled
         type: class-toggle
     - 
         id: mobile-fab-distance-from-edge
-        title: FAB Distance from Edge
-        description: The distance of the FAB from the edge in pixels.
+        title: Quick actions distance from edge
+        description: The distance of the quick actions button from the edge in pixels.
         type: variable-number-slider
         format: px
         default: 20

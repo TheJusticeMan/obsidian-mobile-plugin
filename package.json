@@ -1,7 +1,7 @@
 {
   "name": "obsidian-mobile-plugin",
-  "version": "2.0.0",
-  "description": "UX enhancements with floating action button, context-aware toolbars, and gestures.",
+  "version": "2.0.1",
+  "description": "UX enhancements with quick actions, drawn gestures, swipe actions, and sidebar navigation.",
   "main": "main.js",
   "scripts": {
     "init": "npm install && npm run build",
@@ -20,8 +20,8 @@
     "mobile",
     "plugin",
     "fab",
-    "toolbar",
-    "context-aware",
+    "gestures",
+    "swipe-actions",
     "haptic-feedback"
   ],
   "author": "Justice Vellacott",

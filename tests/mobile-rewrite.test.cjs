@@ -35,7 +35,7 @@ class TestComponent {
   }
 }
 
-test('FAB gesture recognition preserves tap and handles touch drags', () => {
+test('Quick actions gesture recognition preserves tap and handles touch drags', () => {
   const { GestureHandler } = loadTypeScriptModule(
     'src/utils/gesture-handler.ts',
     { obsidian: { addIcon() {} } },
@@ -97,10 +97,10 @@ test('SwipeActions executes the configured two-finger swipe command', () => {
   };
   const plugin = {
     settings: {
-      swipeActions: {
-        twoFingerSwipeDown: 'test:swipe-down',
-        twoFingerSwipeUp: 'test:swipe-up',
-        noteBottomSwipeUp: 'test:bottom-up',
+      MobileCMDEvents: {
+        'two-finger-swipe-down': 'test:swipe-down',
+        'two-finger-swipe-up': 'test:swipe-up',
+        'note-bottom-swipe-up': 'test:bottom-up',
       },
     },
   };

@@ -14,11 +14,10 @@ import { FilesSel } from './utils/InsertMultipleAttachments';
  * Main plugin class for the Obsidian Mobile UX Plugin.
  *
  * Provides mobile-optimized UX enhancements including:
- * - Floating action button (FAB) for quick actions
- * - Context-aware toolbars for editing
- * - Tab gesture support
- * - Wake lock functionality
- * - Custom commands for mobile navigation and selection
+ * - Quick actions button for frequently used commands
+ * - Drawn gestures for custom commands
+ * - Configurable swipe actions
+ * - Sidebar tab navigation shortcuts
  *
  * @extends Plugin
  */
@@ -34,7 +33,7 @@ export default class MobilePlugin extends Plugin {
 
     this.addChild(new SwipeActions(this.app, this));
 
-    // Initialize FAB Manager
+    // Initialize quick actions manager
     this.fabManager = new FABManager(this.app, this);
 
     this.addChild(new SwipePastSideSplit(this.app, this));
@@ -77,14 +76,47 @@ export default class MobilePlugin extends Plugin {
   }
 
   async loadSettings() {
-    const loadedData =
-      (await this.loadData()) as Partial<MobilePluginSettings> | null;
+    const loadedData = (await this.loadData()) as
+      | (Partial<MobilePluginSettings> & {
+          swipeActions?: Partial<{
+            twoFingerSwipeDown: string;
+            twoFingerSwipeUp: string;
+            noteBottomSwipeUp: string;
+          }>;
+        })
+      | null;
     this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData ?? {});
-    this.settings.swipeActions = Object.assign(
+
+    const loadedMobileCmdEvents = loadedData?.MobileCMDEvents ?? {};
+    this.settings.MobileCMDEvents = Object.assign(
       {},
-      DEFAULT_SETTINGS.swipeActions,
-      loadedData?.swipeActions ?? {},
+      DEFAULT_SETTINGS.MobileCMDEvents,
+      loadedMobileCmdEvents,
     );
+
+    const legacySwipeActions = loadedData?.swipeActions;
+    if (
+      legacySwipeActions?.twoFingerSwipeDown &&
+      !Object.hasOwn(loadedMobileCmdEvents, 'two-finger-swipe-down')
+    ) {
+      this.settings.MobileCMDEvents['two-finger-swipe-down'] =
+        legacySwipeActions.twoFingerSwipeDown;
+    }
+    if (
+      legacySwipeActions?.twoFingerSwipeUp &&
+      !Object.hasOwn(loadedMobileCmdEvents, 'two-finger-swipe-up')
+    ) {
+      this.settings.MobileCMDEvents['two-finger-swipe-up'] =
+        legacySwipeActions.twoFingerSwipeUp;
+    }
+    if (
+      legacySwipeActions?.noteBottomSwipeUp &&
+      !Object.hasOwn(loadedMobileCmdEvents, 'note-bottom-swipe-up')
+    ) {
+      this.settings.MobileCMDEvents['note-bottom-swipe-up'] =
+        legacySwipeActions.noteBottomSwipeUp;
+    }
+
     if (this.settings.plusLongpress) {
       this.settings.MobileCMDEvents['fab-longpress'] =
         this.settings.plusLongpress;

@@ -2,11 +2,11 @@
 
 ## Overview
 
-This is an Obsidian plugin designed to enhance the mobile user experience. It introduces mobile-optimized features such as a Floating Action Button (FAB), context-aware toolbars, gesture support, a dedicated mobile search view, and a tab management view.
+This is an Obsidian plugin designed to enhance the mobile user experience. It provides a Quick actions button, drawn gestures, configurable swipe actions, and a sidebar tab pullout.
 
 ## Architecture
 
-The project is built using **TypeScript** and the **Obsidian API**. It uses **CodeMirror 6** for editor enhancements (toolbars).
+The project is built using **TypeScript** and the **Obsidian API**.
 
 ### Directory Structure (`src/`)
 
@@ -14,28 +14,21 @@ The source code has been organized into functional directories:
 
 - **`src/main.ts`**: The plugin entry point. Handles lifecycle (onload, onunload), command registration, and view registration.
 - **`src/settings.ts`**: Configuration logic, settings tab UI, and interface definitions.
-- **`src/components/`**: Reusable UI components.
-  - `SortableList.ts`: Drag-and-drop list component used in settings.
 - **`src/features/`**: Core feature logic.
-  - `fab.ts`: Manages the Floating Action Button (FAB) lifecycle and interactions.
-  - `toolbar.ts`: A CodeMirror ViewPlugin that renders context-aware toolbars based on cursor position/selection.
-  - `tab-gestures.ts`: Handles gestures in the mobile tab switcher (swipe to close, drag to reorder).
+  - `fab.ts`: Manages the Quick actions button lifecycle and interactions.
   - `sidebar-swipe.ts`: Implements "swipe past edge" to switch sidebar tabs.
-  - `tablet-mode.ts`: Logic for forcing tablet UI on phone devices.
-- **`src/views/`**: Custom Obsidian Views (Leaves).
-  - `SearchLeaf.ts`: A custom, mobile-optimized search view with file previews and batch selection.
-  - `TabsLeaf.ts`: A view displaying open tabs in a list format.
+  - `swipe-actions.ts`: Handles configurable two-finger and bottom-edge swipes.
 - **`src/utils/`**: Shared utilities.
-  - `gesture-handler.ts`: Logic for capturing and recognizing 2D gestures (used by FAB).
+  - `gesture-handler.ts`: Logic for capturing and recognizing 2D gestures (used by Quick actions).
+  - `InsertMultipleAttachments.ts`: Inserts multiple selected attachment files into the active note.
 
 ## Key Features
 
-1.  **Floating Action Button (FAB)**: Persistent button for quick actions, long-press commands, and custom drawn gestures.
-2.  **Context-Aware Toolbars**: Dynamic toolbars that appear above the keyboard based on the active editing context (e.g., Markdown formatting when text is selected, list actions when in a list).
-3.  **Gestures**: Custom 2D drawing gestures triggered from the FAB to execute arbitrary commands.
-4.  **Mobile Search**: A high-performance search interface with sticky input, infinite scroll, and file previews.
-5.  **Tabs View**: A vertical list of open tabs for easier management on small screens.
-6.  **Tablet Mode**: Toggle to force Obsidian's tablet UI layout on phones.
+1.  **Quick actions button**: Persistent button for press, hold/right-click, and custom drawn gestures.
+2.  **Gestures**: Custom 2D drawing gestures triggered from the Quick actions button to execute arbitrary commands.
+3.  **Swipe actions**: Configurable commands for two-finger swipes and one-finger swipes up from the bottom of a note.
+4.  **Sidebar pullout**: A compact shortcut for switching sidebar tabs.
+5.  **Haptic feedback**: Optional vibration feedback for supported interactions.
 
 ## Development & Build
 

@@ -1,7 +1,6 @@
 import { Component } from 'obsidian';
 import type { App } from 'obsidian';
 import MobilePlugin from '../main';
-import { SwipeActionEvent } from '../settings';
 
 const SWIPE_THRESHOLD = 80;
 
@@ -11,6 +10,7 @@ export class SwipeActions extends Component {
   private touchPoints = 0;
   private touchDistance = 0;
   private touchDirection: 'up' | 'down' | null = null;
+  private singleSwipeStartAtBottom = false;
 
   constructor(
     private readonly app: App,
@@ -46,6 +46,8 @@ export class SwipeActions extends Component {
     this.touchStartY = this.getAverageTouchY(event);
     this.touchDistance = 0;
     this.touchDirection = null;
+    this.singleSwipeStartAtBottom =
+      this.touchPoints === 1 && this.isTouchAtBottomOfScrollable(event);
     this.hideIndicator();
   }
 
@@ -57,8 +59,11 @@ export class SwipeActions extends Component {
 
     const deltaY = currentY - this.touchStartY;
     const direction = deltaY > 0 ? 'down' : 'up';
-    const validGesture =
-      this.touchPoints === 2 || (this.touchPoints === 1 && direction === 'up');
+    const singleSwipeValid =
+      this.touchPoints === 1 &&
+      direction === 'up' &&
+      this.singleSwipeStartAtBottom;
+    const validGesture = this.touchPoints === 2 || singleSwipeValid;
     this.touchDistance = validGesture ? Math.abs(deltaY) : 0;
     this.touchDirection = validGesture ? direction : null;
     if (!this.touchDistance) {
@@ -87,16 +92,59 @@ export class SwipeActions extends Component {
     this.touchPoints = 0;
     this.touchDistance = 0;
     this.touchDirection = null;
+    this.singleSwipeStartAtBottom = false;
 
     if (!triggerAction || distance < SWIPE_THRESHOLD) return;
 
     if (points === 2) {
       this.runAction(
-        direction === 'down' ? 'twoFingerSwipeDown' : 'twoFingerSwipeUp',
+        direction === 'down' ? 'two-finger-swipe-down' : 'two-finger-swipe-up',
       );
     } else if (points === 1) {
-      this.runAction('noteBottomSwipeUp');
+      this.runAction('note-bottom-swipe-up');
     }
+  }
+
+  private isTouchAtBottomOfScrollable(event: TouchEvent): boolean {
+    const target = event.target;
+    if (!(target instanceof Node)) return false;
+
+    const baseEl =
+      target.nodeType === Node.ELEMENT_NODE
+        ? (target as Element)
+        : target.parentElement;
+    const scrollableEl = this.findScrollableAncestor(baseEl);
+    if (!scrollableEl) return false;
+
+    if (scrollableEl.scrollHeight <= scrollableEl.clientHeight + 1) {
+      return true;
+    }
+
+    return (
+      scrollableEl.scrollTop + scrollableEl.clientHeight >=
+      scrollableEl.scrollHeight - 2
+    );
+  }
+
+  private findScrollableAncestor(startEl: Element | null): Element | null {
+    let current: Element | null = startEl;
+
+    while (current && current !== window.activeDocument.body) {
+      if (current.scrollHeight > current.clientHeight + 1) {
+        const overflowY = window.getComputedStyle(current).overflowY;
+        if (
+          overflowY === 'auto' ||
+          overflowY === 'scroll' ||
+          overflowY === 'overlay'
+        ) {
+          return current;
+        }
+      }
+      current = current.parentElement;
+    }
+
+    const fallback = window.activeDocument.scrollingElement;
+    return fallback ?? null;
   }
 
   private getAverageTouchY(event: TouchEvent): number | null {
@@ -131,10 +179,14 @@ export class SwipeActions extends Component {
     this.touchPoints = 0;
     this.touchDistance = 0;
     this.touchDirection = null;
+    this.singleSwipeStartAtBottom = false;
   }
 
-  private runAction(event: SwipeActionEvent): void {
-    const commandId = this.plugin.settings.swipeActions[event];
+  private runAction(
+    event:
+      'two-finger-swipe-down' | 'two-finger-swipe-up' | 'note-bottom-swipe-up',
+  ): void {
+    const commandId = this.plugin.settings.MobileCMDEvents[event];
     if (!commandId) {
       return;
     }

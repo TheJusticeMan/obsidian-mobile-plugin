@@ -1,9 +1,9 @@
 {
 	"id": "mobile",
 	"name": "Mobile UX",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"minAppVersion": "1.16.2",
-	"description": "UX enhancements with floating action button, context-aware toolbars, and gestures.",
+	"description": "UX enhancements with quick actions, drawn gestures, swipe actions, and sidebar navigation.",
 	"author": "Justice Vellacott",
 	"authorUrl": "https://github.com/TheJusticeMan",
 	"fundingUrl": "https://github.com/sponsors/TheJusticeMan",

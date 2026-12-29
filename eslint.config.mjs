@@ -25,7 +25,7 @@ export default defineConfig([
       'obsidianmd/ui/sentence-case': [
         'error',
         {
-          acronyms: ['OK', 'FAB', 'UX'],
+          acronyms: ['OK', 'UX'],
           enforceCamelCaseLower: true,
         },
       ],

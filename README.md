@@ -2,31 +2,31 @@
 
 Mobile-focused interaction features for [Obsidian](https://obsidian.md).
 
-Mobile UX provides a configurable floating action button, drawn gestures, configurable swipe actions, and a sidebar pullout for switching sidebar tabs.
+Mobile UX provides a configurable quick action button, drawn gestures, configurable swipe actions, and a sidebar pullout for switching sidebar tabs.
 
 Obsidian 1.16.2 or later is required. Starting with Obsidian 1.16, native mobile navigation and editing toolbars replace several features that were previously maintained by this plugin.
 
 ## Features
 
-### Floating action button
+### Quick action button
 
-The FAB uses the icon and tooltip of the command configured for a single press.
+The quick action button uses the icon and tooltip of the command configured for a single press.
 
-- **Press**: Run the FAB press command.
-- **Long press**: Run the FAB long-press command.
-- **Gesture**: Drag the FAB and release to recognize a saved gesture.
+- **Press**: Run the quick action press command.
+- **Hold/right-click**: Run the quick action hold command.
+- **Gesture**: Drag the quick action button and release to recognize a saved gesture.
 - **Draw a new gesture**: Draw an unrecognized gesture, then choose a command in the command picker.
 
-The FAB can be shown or hidden from plugin settings.
+The quick action button can be shown or hidden from plugin settings.
 
 ### Gestures
 
-Draw any 2D shape from the FAB to run an Obsidian command.
+Draw any 2D shape from the quick action button to run an Obsidian command.
 
 - Gesture patterns are stored in plugin settings.
 - A plus marker shows the starting point of each gesture.
 - Existing gestures can be reassigned in settings. Selecting **None** deletes the gesture.
-- Gesture drawings are created through the FAB rather than a separate settings editor.
+- Gesture drawings are created through the quick action button rather than a separate settings editor.
 - The minimum recognition length is configurable.
 
 Gesture recognition only runs when the drawn path exceeds the configured minimum gesture length.
@@ -52,36 +52,51 @@ Swipe past the left or right sidebar edge to open a compact sidebar-tab pullout.
 
 ### Haptic feedback
 
-FAB interactions and sidebar selection changes can provide vibration feedback on supported mobile devices. Haptic feedback can be enabled or disabled in settings.
+Quick action button interactions and sidebar selection changes can provide vibration feedback on supported mobile devices. Haptic feedback can be enabled or disabled in settings.
 
 ## Settings
 
 Open **Settings -> Mobile UX**.
 
-| Setting                     | Description                                              |
-| --------------------------- | -------------------------------------------------------- |
-| Show floating action button | Show or hide the FAB                                     |
-| Enable haptic feedback      | Enable vibration feedback                                |
-| FAB press                   | Command run by a single FAB press                        |
-| FAB long press              | Command run by a long press or context menu              |
-| Two-finger pull down        | Command run by pulling down with two fingers             |
-| Two-finger pull up          | Command run by pulling up with two fingers               |
-| Pull up                     | Command run by swiping up from the bottom                |
-| Gesture commands            | View gesture drawings and reassign or delete commands    |
-| Minimum gesture length      | Minimum distance required before a gesture is recognized |
+### General
 
-FAB press and swipe commands can be reassigned with the pencil action. Choose **None** in the command picker to clear a FAB or swipe command.
+| Setting                | Default | Description                                                     |
+| ---------------------- | ------- | --------------------------------------------------------------- |
+| Show quick action      | On      | Show or hide the quick action button.                           |
+| Enable haptic feedback | On      | Vibrate during supported quick action and sidebar interactions. |
 
-## FAB positioning
+### Commands
 
-Additional FAB placement options are available through the Style Settings plugin:
+| Setting              | Default command ID        | Description                                          |
+| -------------------- | ------------------------- | ---------------------------------------------------- |
+| Quick action         | `file-explorer:new-file`  | Command run by a single quick action press.          |
+| Quick action (hold)  | `command-palette:open`    | Command run by a hold or right-click.                |
+| Two-finger pull down | `command-palette:open`    | Command run by pulling down with two fingers.        |
+| Two-finger pull up   | None                      | Command run by pulling up with two fingers.          |
+| Bottom pull up       | `markdown:toggle-preview` | Command run by swiping up from the bottom of a note. |
+
+All command mappings can be reassigned with the pencil action. Choose **None** in the command picker to clear a mapping.
+
+### Gestures
+
+Saved gestures appear in the **Gestures** list with their drawing and command name. Use the pencil action to reassign a gesture; choose **None** to delete it.
+
+### Advanced
+
+| Setting                | Default | Range                        | Description                                                      |
+| ---------------------- | ------- | ---------------------------- | ---------------------------------------------------------------- |
+| Minimum gesture length | 20 px   | 10-200 px, in steps of 10 px | Minimum drawn distance required before gesture recognition runs. |
+
+## Quick action positioning
+
+Additional quick action button placement options are available through the Style Settings plugin:
 
 - Bottom, middle, or top vertical placement
 - Left, middle, or right horizontal placement
 - Distance from the nearest edge
 - Hide the gesture dragline
 
-The FAB has no custom shadow or interaction pseudo-state styling. Native themes and Obsidian controls determine the final visual treatment.
+The quick action button has no custom shadow or interaction pseudo-state styling. Native themes and Obsidian controls determine the final visual treatment.
 
 ## Commands
 

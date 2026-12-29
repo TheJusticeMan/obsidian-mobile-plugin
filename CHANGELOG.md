@@ -5,6 +5,18 @@ All notable changes to the Mobile UX plugin will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-29
+
+### Fixed
+
+- **Bottom-edge swipe actions**: Require one-finger swipes to start at the bottom of a scrollable note before running the configured bottom pull-up command.
+- **Settings migration**: Preserve existing 2.0.0 swipe-action command assignments while migrating to the unified command settings.
+
+### Changed
+
+- **Quick actions terminology**: Renamed FAB settings and labels to "Quick actions" throughout the interface.
+- **Settings**: Combined quick action and swipe-action command assignments in a unified command settings section.
+
 ## [2.0.0] - 2026-12-28
 
 ### Added

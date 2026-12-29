@@ -12,42 +12,28 @@ import {
 import MobilePlugin from './main';
 import { GestureCommand, GestureHandler } from './utils/gesture-handler';
 
-export type SwipeActionEvent =
-  'twoFingerSwipeDown' | 'twoFingerSwipeUp' | 'noteBottomSwipeUp';
-
-export const SwipeActionEventsDesc: Record<SwipeActionEvent, [string, string]> =
-  {
-    twoFingerSwipeDown: [
-      'Two-finger pull down command',
-      'Configure the command to run when you pull down from the top with two fingers',
-    ],
-    twoFingerSwipeUp: [
-      'Two-finger pull up command',
-      'Configure the command to run when you pull up from the bottom with two fingers ',
-    ],
-    noteBottomSwipeUp: [
-      'Pull up command',
-      'Configure the command to run when you pull up from the bottom',
-    ],
-  };
-
-export interface SwipeActionConfig {
-  twoFingerSwipeDown: string;
-  twoFingerSwipeUp: string;
-  noteBottomSwipeUp: string;
-}
-
-export type MobileCMDEvent = 'fab-longpress' | 'fab-press';
+export type MobileCMDEvent =
+  | 'fab-longpress'
+  | 'fab-press'
+  | 'two-finger-swipe-down'
+  | 'two-finger-swipe-up'
+  | 'note-bottom-swipe-up';
 
 export const MobileCMDEventsDesc: Record<MobileCMDEvent, [string, string]> = {
+  'fab-press': ['Quick action', 'Command for quick action press.'],
   'fab-longpress': [
-    'FAB long press',
-    'Select command to execute when the "Floating Action Button" is long-pressed',
+    'Quick action (hold)',
+    'Command for quick action hold or right-click.',
   ],
-  'fab-press': [
-    'FAB press',
-    'Select command to execute when the "Floating Action Button" is pressed',
+  'two-finger-swipe-down': [
+    'Two-finger pull down',
+    'Command for two-finger pull down.',
   ],
+  'two-finger-swipe-up': [
+    'Two-finger pull up',
+    'Command for two-finger pull up.',
+  ],
+  'note-bottom-swipe-up': ['Bottom pull up', 'Command for bottom pull up.'],
 };
 
 export interface MobilePluginSettings {
@@ -59,24 +45,21 @@ export interface MobilePluginSettings {
   enableHapticFeedback: boolean;
   gestureCommands: GestureCommand[];
   minGestureLength: number;
-  swipeActions: SwipeActionConfig;
 }
 
 export const DEFAULT_SETTINGS: MobilePluginSettings = {
   MobileCMDEvents: {
     'fab-longpress': 'command-palette:open',
     'fab-press': 'file-explorer:new-file',
+    'two-finger-swipe-down': 'command-palette:open',
+    'two-finger-swipe-up': '',
+    'note-bottom-swipe-up': 'markdown:toggle-preview',
   },
   showCommandConfirmation: true,
   showFAB: true,
   gestureCommands: [],
   minGestureLength: 20,
   enableHapticFeedback: true,
-  swipeActions: {
-    twoFingerSwipeDown: 'command-palette:open',
-    twoFingerSwipeUp: '',
-    noteBottomSwipeUp: 'markdown:toggle-preview',
-  },
 };
 
 /**
@@ -133,7 +116,7 @@ export class IconSuggestModal extends SuggestModal<string> {
  *
  * Provides fuzzy search over all registered commands in the application,
  * displaying command names and allowing quick selection. Used throughout
- * the plugin for assigning commands to various triggers (FAB, gestures, etc.).
+ * the plugin for assigning commands to various triggers (quick action, gestures, etc.).
  *
  * @extends FuzzySuggestModal
  */
@@ -205,32 +188,26 @@ export class MobileSettingTab extends PluginSettingTab {
         heading: 'General',
         items: [
           {
-            name: 'Show floating action button',
-            desc: 'Show the floating action button in the bottom-right corner',
+            name: 'Show quick action',
+            desc: 'Show the quick action button.',
             control: { type: 'toggle', key: 'showFAB' },
           },
           {
             name: 'Enable haptic feedback',
-            desc: 'Vibrate on button interactions (mobile devices only)',
+            desc: 'Vibrate on interactions.',
             control: { type: 'toggle', key: 'enableHapticFeedback' },
           },
         ],
       },
       {
         type: 'group',
-        heading: 'FAB event commands',
-        items: this.getFabEventCommandDefinitions(),
-      },
-      {
-        type: 'group',
-        heading: 'Swipe actions',
-        items: this.getSwipeActionCommandDefinitions(),
+        heading: 'Commands',
+        items: this.getMobileCMDEventCommandDefinitions(),
       },
       {
         type: 'list',
-        heading: 'Gesture commands',
-        emptyState:
-          'Draw a new gesture on the floating action button to add a command.',
+        heading: 'Gestures',
+        emptyState: 'Draw a gesture on quick action to add a command.',
         items: this.getGestureCommandDefinitions(),
       },
       {
@@ -239,7 +216,7 @@ export class MobileSettingTab extends PluginSettingTab {
         items: [
           {
             name: 'Minimum gesture length',
-            desc: 'Minimum length (in pixels) for a gesture to be recognized; adjust if you find gestures are triggering accidentally or not being recognized',
+            desc: 'Minimum gesture length in pixels.',
             control: {
               type: 'slider',
               key: 'minGestureLength',
@@ -264,15 +241,23 @@ export class MobileSettingTab extends PluginSettingTab {
     }
   }
 
-  private getFabEventCommandDefinitions(): SettingGroupItem[] {
+  getNameOfMobileCMDCommand(eventId: MobileCMDEvent): string {
+    return (
+      this.app.commands?.findCommand(
+        this.plugin.settings.MobileCMDEvents[eventId],
+      )?.name ?? 'None'
+    );
+  }
+
+  private getMobileCMDEventCommandDefinitions(): SettingGroupItem[] {
     return (
       Object.entries(MobileCMDEventsDesc) as [
         MobileCMDEvent,
         [string, string],
       ][]
-    ).map(([event, [name, desc]]) => ({
+    ).map(([eventId, [name, desc]]) => ({
       name,
-      desc: `${desc}  The current command is:  ${this.plugin.settings.MobileCMDEvents[event] || 'None'}`,
+      desc: `${desc}  Currently:  ${this.getNameOfMobileCMDCommand(eventId)}`,
       render: setting => {
         setting.addExtraButton(button =>
           button
@@ -284,9 +269,9 @@ export class MobileSettingTab extends PluginSettingTab {
                 'Select command...',
                 command => {
                   void (async () => {
-                    this.plugin.settings.MobileCMDEvents[event] = command.id;
+                    this.plugin.settings.MobileCMDEvents[eventId] = command.id;
                     await this.plugin.saveSettings();
-                    if (event === 'fab-press') {
+                    if (eventId === 'fab-press') {
                       this.plugin.fabManager?.refresh();
                     }
                     this.refreshDefinitions();
@@ -331,31 +316,6 @@ export class MobileSettingTab extends PluginSettingTab {
                 }).open();
               }),
           );
-      },
-    }));
-  }
-
-  private getSwipeActionCommandDefinitions(): SettingGroupItem[] {
-    return (
-      Object.entries(SwipeActionEventsDesc) as [
-        SwipeActionEvent,
-        [string, string],
-      ][]
-    ).map(([event, [name, desc]]) => ({
-      name,
-      desc: `${desc}  The current command is:  ${this.plugin.settings.swipeActions[event] || 'None'}`,
-      render: setting => {
-        setting.addExtraButton(button =>
-          button.setIcon('pencil').onClick(() => {
-            new CommandSuggestModal(this.app, 'Select command...', command => {
-              void (async () => {
-                this.plugin.settings.swipeActions[event] = command.id;
-                await this.plugin.saveSettings();
-                this.refreshDefinitions();
-              })();
-            }).open();
-          }),
-        );
       },
     }));
   }

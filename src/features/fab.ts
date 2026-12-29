@@ -4,11 +4,11 @@ import { CommandSuggestModal } from '../settings';
 import { GestureHandler } from '../utils/gesture-handler';
 
 /**
- * Manages FAB (Floating Action Button) placement and lifecycle across editor leaves.
+ * Manages quick actions button placement and lifecycle across editor leaves.
  *
- * Responsible for creating, updating, and destroying FAB instances for each
+ * Responsible for creating, updating, and destroying quick actions button instances for each
  * workspace view. Handles mode switching between default and recording modes.
- * Automatically creates FABs when new leaves are opened and cleans them up
+ * Automatically creates quick actions buttons when new leaves are opened and cleans them up
  * when the plugin is disabled or unloaded.
  */
 export class FABManager {
@@ -35,13 +35,13 @@ export class FABManager {
 }
 
 /**
- * Mobile FAB (Floating Action Button) component.
+ * Mobile quick actions button component.
  *
  * A persistent button that floats at the bottom-right of the editor view,
  * providing quick access to common actions. Features include:
  * - Press: Execute configured command
- * - Long press: Execute alternative command (e.g., command palette)
- * - Gesture drawing: Draw gestures from the FAB to trigger custom commands
+ * - Hold/right-click: Execute alternative command (e.g., command palette)
+ * - Gesture drawing: Draw gestures from the quick actions button to trigger custom commands
  * - Recording mode: Hold to record audio (when audio recorder plugin is available)
  * - Haptic feedback: Vibration feedback on touch devices
  *
@@ -63,7 +63,8 @@ class MobileFAB extends ButtonComponent {
       : undefined;
 
     this.setTooltip(
-      pressCommand?.name ?? 'Create new note (long press for command palette)',
+      pressCommand?.name ??
+        'Create new note (hold or right-click for command palette)',
     )
       .setIcon(pressCommand?.icon ?? 'plus')
       .setClass('mobile-fab')
